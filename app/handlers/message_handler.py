@@ -1,11 +1,10 @@
 from app.slack.responder import update_message
-from app.agent.llm.provider import generate_response
+from app.agent.agent import run_agent
 
 
 def fix_slack_format(text: str) -> str:
     lines = text.strip().split("\n")
 
-    # Fix python code block
     if lines and lines[0].strip().lower() == "python":
         code = "\n".join(lines[1:])
         return f"```python\n{code}\n```"
@@ -15,11 +14,9 @@ def fix_slack_format(text: str) -> str:
     for line in lines:
         line = line.strip()
 
-        # Convert **bold** → *bold*
         while "**" in line:
             line = line.replace("**", "*", 1)
 
-        # Convert * bullets → •
         if line.startswith("* "):
             line = "• " + line[2:]
 
@@ -29,7 +26,6 @@ def fix_slack_format(text: str) -> str:
 
 
 def handle_event(event: dict, message_ts: str):
-    # Prevent bot loops
     if event.get("bot_id"):
         return
 
@@ -41,14 +37,28 @@ def handle_event(event: dict, message_ts: str):
 
     cleaned_text = text.split(">", 1)[-1].strip()
 
-    # Update to thinking
-    update_message(channel, message_ts, "Thinking...")
+    # Step 1 — thinking
+    update_message(channel, message_ts, "🤔 Thinking...")
 
-    # LLM
-    reply = generate_response(cleaned_text)
+    try:
+        # ✅ agent returns dict
+        result = run_agent(cleaned_text)
 
-    # Fix formatting
-    reply = fix_slack_format(reply)
+        reply = result.get("output", "")
+        tool_used = result.get("tool_used")
 
-    # Final update
+        # 🔧 show tool usage
+        if tool_used:
+            update_message(channel, message_ts, f"⚙️ Using {tool_used}...")
+
+        # safety
+        if not isinstance(reply, str):
+            reply = str(reply)
+
+        reply = fix_slack_format(reply)
+
+    except Exception as e:
+        reply = f"Error: {str(e)}"
+
+    # Step 4 — final update
     update_message(channel, message_ts, reply)
