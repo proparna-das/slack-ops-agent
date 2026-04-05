@@ -1,20 +1,13 @@
-from app.config.settings import LLM_BACKEND, LLM_MODEL
-from app.agent.llm.ollama import generate_ollama_response
-from app.agent.llm.openrouter import generate_openrouter_response
+from app.config.settings import LLM_BACKEND
+from app.agent.llm.ollama import OllamaLLM
+from app.agent.llm.openrouter import OpenRouterLLM
 
 
-def generate_response(prompt: str) -> str:
+def get_llm():
     if LLM_BACKEND == "ollama":
-        return generate_ollama_response(LLM_MODEL, prompt)
+        return OllamaLLM()
 
     elif LLM_BACKEND == "openrouter":
-        return generate_openrouter_response(prompt)
+        return OpenRouterLLM()
 
-    elif LLM_BACKEND == "openai":
-        raise NotImplementedError("OpenAI not implemented")
-
-    elif LLM_BACKEND == "gemini":
-        raise NotImplementedError("Gemini not implemented")
-
-    else:
-        raise ValueError(f"Unsupported backend: {LLM_BACKEND}")
+    raise ValueError(f"Unsupported backend: {LLM_BACKEND}")
