@@ -42,7 +42,7 @@ def handle_event(event: dict, message_ts: str):
     cleaned_text = text.split(">", 1)[-1].strip()
 
     # Update to thinking
-    update_message(channel, message_ts, "🤔 Thinking...")
+    update_message(channel, message_ts, "Thinking...")
 
     # LLM
     reply = generate_response(cleaned_text)
