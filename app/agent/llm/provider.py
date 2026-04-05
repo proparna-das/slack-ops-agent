@@ -1,12 +1,24 @@
-import os
+from app.config.settings import LLM_BACKEND, LLM_MODEL
 from app.agent.llm.ollama import generate_ollama_response
-
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama")
-LLM_MODEL = os.getenv("LLM_MODEL", "gemma4:e4b")
+from app.agent.llm.openrouter import generate_openrouter_response
+# future
+# from app.agent.llm.openrouter import generate_openrouter_response
+# from app.agent.llm.openai import generate_openai_response
+# from app.agent.llm.gemini import generate_gemini_response
 
 
 def generate_response(prompt: str) -> str:
-    if LLM_PROVIDER == "ollama":
+    if LLM_BACKEND == "ollama":
         return generate_ollama_response(LLM_MODEL, prompt)
 
-    raise ValueError(f"Unsupported provider: {LLM_PROVIDER}")
+    elif LLM_BACKEND == "openrouter":
+        return generate_openrouter_response(prompt)
+
+    elif LLM_BACKEND == "openai":
+        raise NotImplementedError()
+
+    elif LLM_BACKEND == "gemini":
+        raise NotImplementedError()
+
+    else:
+        raise ValueError(f"Unsupported backend: {LLM_BACKEND}")

@@ -12,7 +12,10 @@ def generate_ollama_response(model: str, prompt: str) -> str:
             "stream": False,
             "options": {
                 "temperature": TEMPERATURE,
-                "num_predict": MAX_TOKENS
+                "num_predict": MAX_TOKENS,
+                "top_p": 0.95,
+                "top_k": 64,
+                "num_ctx": 9000
             },
             "messages": [
                 {

@@ -5,10 +5,21 @@ Rules:
 - Be concise
 - No unnecessary explanations
 - No reasoning unless asked
-- Format for Slack:
-  - Plain text
-  - Use ``` ONLY for code
+
+Formatting (VERY IMPORTANT):
+- Always wrap code in triple backticks with language
+- Example:
+[START_CODE_BLOCK]
+def add_numbers(a, b):
+    return a + b
+[END_CODE_BLOCK]
+- NEVER output code without triple backticks
+- Do NOT write 'python' as plain text before code
+- Use clean Slack-friendly formatting
 """
 
-TEMPERATURE = 0
-MAX_TOKENS = 3000
+# Sampling / generation control
+TEMPERATURE = 1
+
+# Output length control
+MAX_TOKENS = 4000
