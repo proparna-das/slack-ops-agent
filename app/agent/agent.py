@@ -35,18 +35,18 @@ def agent_node(state: AgentState):
             clear_memory(thread_id)
 
             prompt = f"""
-You are OpsBot.
+            You are OpsBot.
 
-User confirmed they want FULL company information.
+            User confirmed they want FULL company information.
 
-Data:
-{data}
+            Data:
+            {data}
 
-Return:
-- Clean Slack formatted
-- Bullet points
-- Structured
-"""
+            Return:
+            - Clean Slack formatted
+            - Bullet points
+            - Structured
+            """
             return {
                 "output": llm.generate(prompt),
                 "tool_used": None
@@ -56,21 +56,21 @@ Return:
             clear_memory(thread_id)
 
             prompt = f"""
-You are OpsBot.
+            You are OpsBot.
 
-User does NOT want full company info.
+            User does NOT want full company info.
 
-User message:
-"{user_input}"
+            User message:
+            "{user_input}"
 
-Data:
-{data}
+            Data:
+            {data}
 
-Instructions:
-- Extract what user actually wants
-- Return only relevant info
-- Keep concise
-"""
+            Instructions:
+            - Extract what user actually wants
+            - Return only relevant info
+            - Keep concise
+            """
             return {
                 "output": llm.generate(prompt),
                 "tool_used": None
@@ -80,18 +80,18 @@ Instructions:
             clear_memory(thread_id)
 
             prompt = f"""
-You are OpsBot.
+            You are OpsBot.
 
-User follow-up request:
-"{user_input}"
+            User follow-up request:
+            "{user_input}"
 
-Data:
-{data}
+            Data:
+            {data}
 
-Instructions:
-- Understand intent
-- Return only relevant part
-"""
+            Instructions:
+            - Understand intent
+            - Return only relevant part
+            """
             return {
                 "output": llm.generate(prompt),
                 "tool_used": None
@@ -99,15 +99,15 @@ Instructions:
 
     # 🚀 STEP 2 — INTENT DETECTION (FIXED)
     intent_prompt = f"""
-You are an AI assistant.
+    You are an AI assistant.
 
-Determine if the user is asking about company-related information.
+    Determine if the user is asking about company-related information.
 
-Respond ONLY with:
-YES or NO
+    Respond ONLY with:
+    YES or NO
 
-User: {user_input}
-"""
+    User: {user_input}
+    """
 
     decision = llm.generate(intent_prompt).strip().upper()
 
@@ -130,15 +130,15 @@ User: {user_input}
     # 🎯 specific query → direct answer
     if any(word in text for word in ["founder", "owner", "ceo"]):
         prompt = f"""
-You are OpsBot.
+        You are OpsBot.
 
-User asked a specific question.
+        User asked a specific question.
 
-Data:
-{data}
+        Data:
+        {data}
 
-Return ONLY the direct answer.
-"""
+        Return ONLY the direct answer.
+        """
         return {
             "output": llm.generate(prompt),
             "tool_used": "FAQTool"

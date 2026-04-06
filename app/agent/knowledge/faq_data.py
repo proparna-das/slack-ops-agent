@@ -9,6 +9,12 @@ FAQ_DATA = {
         "vision": "To create fully agentic infrastructures for modern tech teams."
     },
 
+
+    "person": {
+        "name": "Antar ROy",
+        "background": "He livbes in rajbagan, and his age is 23.",
+    },
+
     "founder": {
         "name": "Proparna Das",
         "role": "Founder & CTO",
