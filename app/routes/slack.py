@@ -36,7 +36,7 @@ async def slack_events(request: Request):
             channel = event.get("channel")
             thread_ts = event.get("ts")
 
-            initial = send_message(channel, "⏳ Processing...", thread_ts=thread_ts)
+            initial = send_message(channel, "Processing...", thread_ts=thread_ts)
             message_ts = initial.get("ts")
 
             threading.Thread(

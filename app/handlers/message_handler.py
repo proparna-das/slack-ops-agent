@@ -1,11 +1,12 @@
+import time
+
 from app.slack.responder import update_message
-from app.agent.llm.provider import generate_response
+from app.agent.agent import run_agent
 
 
 def fix_slack_format(text: str) -> str:
     lines = text.strip().split("\n")
 
-    # Fix python code block
     if lines and lines[0].strip().lower() == "python":
         code = "\n".join(lines[1:])
         return f"```python\n{code}\n```"
@@ -15,11 +16,9 @@ def fix_slack_format(text: str) -> str:
     for line in lines:
         line = line.strip()
 
-        # Convert **bold** → *bold*
         while "**" in line:
             line = line.replace("**", "*", 1)
 
-        # Convert * bullets → •
         if line.startswith("* "):
             line = "• " + line[2:]
 
@@ -29,26 +28,55 @@ def fix_slack_format(text: str) -> str:
 
 
 def handle_event(event: dict, message_ts: str):
-    # Prevent bot loops
+    print(event)
     if event.get("bot_id"):
         return
 
-    if event.get("type") != "app_mention":
+    event_type = event.get("type")
+    text = event.get("text", "")
+
+    # print(event)  # debug (keep for now)
+
+    # ✅ FILTER LOGIC (IMPORTANT)
+    if event_type == "app_mention":
+        pass  # always allow
+
+    elif event_type == "message":
+        # allow ONLY thread replies
+        if not event.get("thread_ts"):
+            return
+
+    else:
         return
 
     channel = event.get("channel")
-    text = event.get("text", "")
 
     cleaned_text = text.split(">", 1)[-1].strip()
 
-    # Update to thinking
-    update_message(channel, message_ts, "🤔 Thinking...")
+    # ✅ memory key
+    thread_ts = event.get("thread_ts") or event.get("ts")
 
-    # LLM
-    reply = generate_response(cleaned_text)
+    # Step 1 — thinking
+    update_message(channel, message_ts, "Thinking...")
 
-    # Fix formatting
-    reply = fix_slack_format(reply)
+    try:
+        result = run_agent(cleaned_text, thread_ts)
 
-    # Final update
-    update_message(channel, message_ts, reply)
+        reply = result.get("output", "")
+        tool_used = result.get("tool_used")
+
+        # Step 2 — tool usage
+        if tool_used:
+            update_message(channel, message_ts, f"Tool Called [{tool_used}]...")
+            time.sleep(0.8)
+
+        if not isinstance(reply, str):
+            reply = str(reply)
+
+        reply = fix_slack_format(reply)
+
+        # Step 3 — final response
+        update_message(channel, message_ts, reply)
+
+    except Exception as e:
+        update_message(channel, message_ts, f"❌ Error: {str(e)}")
